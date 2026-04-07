@@ -1,186 +1,122 @@
 # ITSM Ticketing System
 
-A lightweight IT Service Management (ITSM) system inspired by ServiceNow, built with React, Node.js/Express, SQLite, and Docker.
+A lightweight IT Service Management (ITSM) system inspired by ServiceNow, built with React, Node.js, Express, SQLite, and Docker.
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-------------|
+| Frontend | React 18, Vite, React Router, Tailwind CSS |
+| Backend | Node.js, Express |
+| Database | SQLite (sqlite3) |
+| Auth | JWT (jsonwebtoken) |
+| Container | Docker, Docker Compose |
 
 ## Features
 
-### 1. Authentication
-- JWT-based authentication
-- Role-based access control (admin, agent, user)
-- Login/Register functionality
+- **Authentication**: JWT-based login/register with role-based access control
+- **User Management**: Create, edit, delete users (admin only)
+- **Incident Management**: Full CRUD with filtering, search, and assignment
+- **Problem Management**: Create problems and link incidents
+- **Change Requests**: Approval workflow (pending → approved → implemented)
+- **Dashboard**: Real-time statistics and recent activity
 
-### 2. User Management
-- Admin can create, edit, and delete users
-- Assign roles to users (admin, agent, user)
+## Quick Start
 
-### 3. Incident Management
-- Create, read, update, delete incidents
-- Fields: title, description, status, priority, assigned_to
-- Filter by status/priority
-- Search functionality
-- Assign users to incidents
-- Change incident status
-
-### 4. Problem Management
-- Create problems
-- Link incidents to problems
-- View linked incidents
-
-### 5. Change Requests
-- Create change requests
-- Approval flow: pending → approved → implemented
-- Agents and admins can approve changes
-
-### 6. Workflow Automation
-- New incidents automatically set to "Open" status
-- Notifications logged when incidents are assigned
-- Resolution timestamps stored when incidents are resolved
-
-### 7. Dashboard
-- Total incidents count
-- Open vs closed statistics
-- Incidents by priority
-- Recent incidents list
-
-## Quick Start with Docker
+### Using Docker Compose (Recommended)
 
 ```bash
-# Build and run with Docker
-docker build -t itsm-system .
-docker run -p 5000:5000 itsm-system
+# Build and run
+docker-compose up --build
+
+# Access at http://localhost:5000
 ```
 
-Access the application at http://localhost:5000
-
-## Development
-
-### Prerequisites
-- Node.js 18+
-- Docker (optional)
-
-### Local Development Without Docker
-
-1. **Install dependencies:**
-```bash
-# Backend
-cd backend
-npm install
-
-# Frontend
-cd ../frontend
-npm install
-```
-
-2. **Run backend:**
-```bash
-cd backend
-npm start
-# Runs on http://localhost:5000
-```
-
-3. **Run frontend (new terminal):**
-```bash
-cd frontend
-npm run dev
-# Runs on http://localhost:3000
-```
-
-### Docker Development
+### Local Development
 
 ```bash
-# Build image
-docker build -t itsm-system .
+# Install dependencies
+cd backend && npm install
+cd ../frontend && npm install
 
-# Run container
-docker run -p 5000:5000 itsm-system
+# Run backend (Terminal 1)
+cd backend && npm start
 
-# View logs
-docker logs -f itsm-system
+# Run frontend (Terminal 2)
+cd frontend && npm run dev
 ```
+
+Access the frontend at http://localhost:3000
 
 ## Default Credentials
 
-After first run, a default admin user is created:
-- **Username:** admin
-- **Password:** admin123
-
-## Sample Data
-
-The database is seeded with sample data on first run:
-- 5 users (admin, agents, users)
-- 8 incidents (various statuses/priorities)
-- 3 problems
-- 4 change requests
+| Role | Username | Password |
+|------|----------|----------|
+| Admin | admin | admin123 |
+| Agent | john | password123 |
+| User | bob | password123 |
 
 ## API Endpoints
 
 ### Authentication
 - `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login user
-- `GET /api/auth/profile` - Get current user profile
+- `POST /api/auth/login` - Login
+- `GET /api/auth/profile` - Get current user
 
-### Users (Admin only)
-- `GET /api/users` - Get all users
-- `GET /api/users/:id` - Get user by ID
-- `POST /api/users` - Create new user
+### Users (Admin)
+- `GET /api/users` - List all users
+- `POST /api/users` - Create user
 - `PUT /api/users/:id` - Update user
 - `DELETE /api/users/:id` - Delete user
 
 ### Incidents
-- `GET /api/incidents` - Get all incidents (supports ?status=&priority=&search=)
-- `GET /api/incidents/:id` - Get incident by ID
+- `GET /api/incidents` - List incidents (?status=&priority=&search=)
 - `POST /api/incidents` - Create incident
 - `PUT /api/incidents/:id` - Update incident
 - `DELETE /api/incidents/:id` - Delete incident
-- `GET /api/incidents/stats` - Get dashboard statistics
+- `GET /api/incidents/stats` - Dashboard stats
 
 ### Problems
-- `GET /api/problems` - Get all problems
-- `GET /api/problems/:id` - Get problem by ID (includes linked incidents)
+- `GET /api/problems` - List problems
 - `POST /api/problems` - Create problem
 - `PUT /api/problems/:id` - Update problem
 - `DELETE /api/problems/:id` - Delete problem
 
 ### Changes
-- `GET /api/changes` - Get all change requests
-- `GET /api/changes/:id` - Get change by ID
+- `GET /api/changes` - List change requests
 - `POST /api/changes` - Create change request
 - `PUT /api/changes/:id` - Update change request
-- `POST /api/changes/:id/approve` - Approve change request
-- `DELETE /api/changes/:id` - Delete change request
-
-## Tech Stack
-
-- **Frontend:** React (Vite), React Router, Tailwind CSS
-- **Backend:** Node.js, Express
-- **Database:** SQLite (sqlite3)
-- **Authentication:** JWT (jsonwebtoken)
-- **Container:** Docker
+- `POST /api/changes/:id/approve` - Approve change
+- `DELETE /api/changes/:id` - Delete change
 
 ## Project Structure
 
 ```
 itsm-ticketing-system/
 ├── backend/
-│   ├── controllers/     # Request handlers
+│   ├── controllers/     # Business logic
 │   ├── middleware/      # Auth middleware
 │   ├── models/          # Database setup
 │   ├── routes/          # API routes
-│   ├── seed.js          # Database seeder
-│   ├── server.js        # Express server
-│   └── package.json
+│   ├── seed.js          # Sample data
+│   └── server.js        # Express app
 ├── frontend/
 │   ├── src/
 │   │   ├── components/  # React components
-│   │   ├── pages/      # Page components
-│   │   └── services/   # API client
-│   ├── index.html
-│   ├── vite.config.js
-│   └── package.json
-├── Dockerfile           # Docker configuration
-├── package.json         # Root scripts
+│   │   ├── pages/       # Page views
+│   │   └── services/    # API client
+│   └── vite.config.js
+├── Dockerfile           # Docker image
+├── docker-compose.yml   # Docker Compose
 └── README.md
 ```
+
+## Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| PORT | 5000 | Server port |
+| JWT_SECRET | itsm-secret-key | JWT signing key |
 
 ## License
 
