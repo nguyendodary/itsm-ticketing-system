@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  itsm-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - itsm-data:/app/backend/models
+    restart: unless-stopped
+
+volumes:
+  itsm-data:
